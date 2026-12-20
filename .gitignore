@@ -155,3 +155,9 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Windows thumbnail cache
+Thumbs.db
+
+# Original renders (PNG, up to 66 MB each) stay local; the site uses the WebP copies in images/web/
+public/projects/*/images/*.png

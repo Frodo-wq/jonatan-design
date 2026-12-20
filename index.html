@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jonatan A Designs</title>
+  <meta name="description" content="Jonatan A Designs – product visualisation, 3D rendering and animation.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="home">
+  <header class="site-header">
+    <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" class="site-nav" aria-label="Main">
+      <a href="index.html#work" data-nav="work">Work</a>
+      <a href="showreel.html" data-nav="showreel">Showreel</a>
+      <a href="info.html" data-nav="info">Info &amp; Contact</a>
+    </nav>
+    <a class="logo" href="index.html">Jonatan A Designs</a>
+    <div class="social" data-social></div>
+  </header>
+
+  <main>
+    <section class="hero" aria-label="Intro">
+      <div class="hero-frame">
+        <video class="hero-video" autoplay muted loop playsinline preload="auto"></video>
+        <a class="scroll-cue" href="#work" aria-label="Scroll to work">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <div class="page">
+      <section id="work" class="work">
+        <div class="section-head">
+          <h2>Selected Work</h2>
+          <span class="count" id="work-count"></span>
+        </div>
+        <div class="project-grid" id="project-grid"></div>
+      </section>
+
+      <section class="showcase" aria-label="Featured renders and animations">
+        <div class="showcase-list" id="showcase"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="page page-footer"><footer class="site-footer" id="site-footer"></footer></div>
+
+  <script src="js/projects.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
