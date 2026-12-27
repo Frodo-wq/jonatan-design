@@ -5,7 +5,7 @@
  * year   = året enligt renderingsfilernas datum. Tom sträng = visas inte.
  */
 window.DATA = {
-  contact: { name: "Jonatan Alexandersson", email: "jonte89_2@hotmail.com", phone: "+46 76 205 82 07", instagram: "", linkedin: "" },
+  contact: { name: "Jonatan Alexandersson", email: "jonte89_2@hotmail.com", instagram: "", linkedin: "" },
   cv: "",        // t.ex. "files/Jonatan_Alexandersson_CV.pdf" – knappen visas när en fil är angiven
   portrait: "",  // t.ex. "img/portrait.webp" – bilden visas när en fil är angiven
 

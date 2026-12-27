@@ -180,7 +180,7 @@ function reelView() {
 function infoView() {
   const c = D.contact, row = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`, ext = (u, t) => u ? row(t, `<a href="${u}" target="_blank" rel="noopener">${t}</a>`) : "";
   return `<article class="page"><h1 tabindex="-1">Info &amp; Contact</h1><div class="info"><div class="about">${D.portrait ? `<img src="${D.portrait}" alt="${c.name}" style="margin-bottom:40px">` : ""}${D.about.map(t => `<p>${t}</p>`).join("")}</div>
-  <div><h2 class="sub">Contact</h2><dl class="contact">${row("Name", c.name)}${row("Email", `<a href="mailto:${c.email}">${c.email}</a><br><button type="button" data-copy="${c.email}">Copy address</button>`)}${row("Phone", `<a href="tel:${c.phone.replace(/ /g, "")}">${c.phone}</a>`)}${ext(c.instagram, "Instagram")}${ext(c.linkedin, "LinkedIn")}</dl>
+  <div><h2 class="sub">Contact</h2><dl class="contact">${row("Name", c.name)}${row("Email", `<a href="mailto:${c.email}">${c.email}</a><br><button type="button" data-copy="${c.email}">Copy address</button>`)}${ext(c.instagram, "Instagram")}${ext(c.linkedin, "LinkedIn")}</dl>
   ${D.cv ? `<a class="btn" href="${D.cv}" download>Download CV</a>` : ""}<div class="kit"><h2 class="sub">Software</h2><p>${D.tools.join(", ")}</p></div></div></div></article>`;
 }
 

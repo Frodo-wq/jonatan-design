@@ -38,7 +38,6 @@ window.SITE = {
   contact: {
     name: "Jonatan Alexandersson",
     email: "jonte89_2@hotmail.com",
-    phone: "+46 76 205 82 07",
     instagram: "",  // t.ex. "https://instagram.com/..."
     linkedin: ""    // t.ex. "https://linkedin.com/in/..."
   },

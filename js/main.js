@@ -355,7 +355,6 @@
     }
     if (c.name) row("Name", document.createTextNode(c.name));
     if (c.email) row("Email", el("a", { href: "mailto:" + c.email, text: c.email }));
-    if (c.phone) row("Phone", el("a", { href: "tel:" + c.phone.replace(/[^\d+]/g, ""), text: c.phone }));
     if (c.instagram) row("Instagram", el("a", { href: c.instagram, target: "_blank", rel: "noopener", text: "Instagram ↗" }));
     if (c.linkedin) row("LinkedIn", el("a", { href: c.linkedin, target: "_blank", rel: "noopener", text: "LinkedIn ↗" }));
     reveal(dl);
