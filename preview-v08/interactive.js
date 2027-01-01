@@ -19,11 +19,13 @@
 
   /* ---------- The picture, relit ---------- */
   const cv = document.createElement("canvas"); cv.className = "studio"; cv.setAttribute("aria-hidden", "true");
-  const g = !S.calm && cv.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "low-power" }); let U;
-  if (g) {
+  let g = null, U, tried = false;
+  // Built the first time it is needed, so the page itself opens without waiting for it
+  function build() {
+    if (tried) return g; tried = true; g = !S.calm && cv.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "low-power" }); if (!g) return null;
     const p = g.createProgram(), H = "#version 300 es\nprecision highp float;\n";
     [[g.VERTEX_SHADER, "in vec2 a; out vec2 v; void main(){ v = vec2(a.x*.5+.5,.5-a.y*.5); gl_Position = vec4(a,0.,1.); }"], [g.FRAGMENT_SHADER, `in vec2 v; uniform sampler2D u; uniform vec4 crop; uniform vec3 m; uniform float asp, on, t, iris, quiet; uniform int mode; out vec4 o;
-      vec3 T(vec2 q){ return texture(u, crop.xy + crop.zw*clamp(q,0.,1.)).rgb; } float L(vec2 q){ return dot(T(q), vec3(.3,.59,.11)); }
+      vec3 T(vec2 q){ return textureLod(u, crop.xy + crop.zw*clamp(q,0.,1.), 0.).rgb; } float L(vec2 q){ return dot(T(q), vec3(.3,.59,.11)); }
       float noise(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
       void main(){
         vec2 q = v, r = vec2(asp,1.), d = (v-m.xy)*r; float dist = length(d); vec3 c;
@@ -42,7 +44,7 @@
         o = vec4(c,1.); }`]].forEach(([k, s]) => { const h = g.createShader(k); g.shaderSource(h, H + s); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS)) console.error(g.getShaderInfoLog(h)); g.attachShader(p, h); });
     g.bindAttribLocation(p, 0, "a"); g.linkProgram(p); g.useProgram(p); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
     g.bindTexture(g.TEXTURE_2D, g.createTexture()); [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]].forEach(a => g.texParameteri(g.TEXTURE_2D, ...a));
-    const m = {}; U = n => m[n] ??= g.getUniformLocation(p, n);
+    const m = {}; U = n => m[n] ??= g.getUniformLocation(p, n); return g;
   }
 
   let sent = null, sentAt = -1, box, el, id, job, hero = false, running = false, last = 0, over = false, held = false, seen = true;
@@ -51,7 +53,7 @@
   const films = () => job.film && hero || job.film && S.desk;
   function load() { const n = S.clip(job.film); if (ownName !== n) { ownName = n; own.src = n; own.load(); } }
   function mount(where, touchArea, name, isHero) {
-    if (!g || box === where) return; sent = null; want = null; cv.classList.remove("on"); box = where; el = touchArea; id = name; job = DO[name]; hero = isHero; on = val = quiet = iris = 0; shut = -1; turn = 0; spin = 0; over = held = toggled = false; seen = true; fresh = false; box.append(cv);
+    if (box === where || !build()) return; sent = null; want = null; cv.classList.remove("on"); box = where; el = touchArea; id = name; job = DO[name]; hero = isHero; on = val = quiet = iris = 0; shut = -1; turn = 0; spin = 0; over = held = toggled = false; seen = true; fresh = false; box.append(cv);
     if (films()) load(); if (hero) wake();
   }
   function wake() { if (!running && box && g) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
@@ -102,11 +104,11 @@
 
   // main.js asks before it starts a loop: the drill and the shoes are driven by hand on a computer
   const lift = f => $(".lift", f), stageOn = i => { const f = S.frames[i]; if (f && S.desk) mount(lift(f), f, S.P[i].id, false); };
-  window.FX = { start(f) { const n = S.P[+f.dataset.i]?.id; if (!g || !S.desk) return false; if (+f.dataset.i === S.cur) stageOn(S.cur); return !!DO[n].film; } };
+  window.FX = { start(f) { const n = S.P[+f.dataset.i]?.id; if (!S.desk || !build()) return false; if (+f.dataset.i === S.cur) stageOn(S.cur); return !!DO[n].film; } };
   addEventListener("site:show", e => { if (S.onHome) stageOn(e.detail); });
   addEventListener("site:view", e => {
     const p = e.detail.project, h = p && $(".hero", S.view); if (!h) { if (S.onHome && S.cur >= 0) stageOn(S.cur); depth(); return; }
-    depth(); if (!g) return; h.dataset.ring = DO[p.id].ring; h.classList.add(p.id);
+    depth(); if (!build()) return; h.dataset.ring = DO[p.id].ring; h.classList.add(p.id);
     const d = DO[p.id], bar = document.createElement("div"); bar.className = "try clear"; bar.innerHTML = `<p>${d.hint}</p><button type="button">${d.btn}</button>`; h.after(bar);
     $("button", bar).addEventListener("click", b => { lastInput = performance.now(); if (d.mode === 1) shoot(); else if (d.mode === 3) { spin = 1.1; wake(); } else { toggled = !toggled; b.currentTarget.textContent = toggled ? d.btn2 : d.btn; wake(); } });
     if (d.film) { const v = $("video", h); v.addEventListener("playing", () => { if (cv.classList.contains("on") && box === h) v.pause(); }); }
