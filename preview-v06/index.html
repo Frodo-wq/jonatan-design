@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" data-bg="waves" data-base="" data-share=".74" data-round="4">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jonatan A Designs</title>
+<meta name="description" content="Jonatan A Designs. Product visualization, 3D rendering and animation.">
+<meta name="theme-color" content="#ffffff">
+<script>try { document.documentElement.dataset.theme = localStorage.jadTheme || "light"; } catch { document.documentElement.dataset.theme = "light"; }</script>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/favicon-180.png">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="premium.css">
+</head>
+<body>
+<!-- v06-premium: independent copy of V05 (2027-01-01), for comparison. -->
+<a class="skip" href="#work">Skip to work</a>
+<canvas class="ground" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <a class="brand" href="#top" aria-label="Jonatan A Designs, start"><img src="img/jad-mark.svg" alt="" width="66" height="15"><span><b>Jonatan A</b> Designs</span></a>
+  <nav aria-label="Main">
+    <a href="#work">Work</a><a href="#showreel">Showreel</a><a href="#info">Info<span class="long"> &amp; Contact</span></a>
+  </nav>
+</header>
+
+<main id="main">
+  <div id="home">
+    <section class="intro" aria-label="Introduction">
+      <div class="intro-pin">
+        <div class="lead"><div class="clear">
+          <h1>Jonatan<br>Alexandersson</h1>
+          <p>3D artist. Product visualization and animation.</p></div>
+        </div>
+        <div class="film">
+          <video id="film" muted loop playsinline autoplay preload="auto" aria-label="Short film of Jonatan's product animations"></video>
+          <div class="film-cap"><span class="now" aria-hidden="true"></span><a class="down" href="#work">Selected work<svg viewBox="0 0 12 28" width="12" height="28" aria-hidden="true"><path d="M6 0v26M1 21l5 5 5-5" fill="none" stroke="currentColor"/></svg></a></div>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var v = document.getElementById("film"), f = "media/intro" + (matchMedia("(max-aspect-ratio: 4/5)").matches ? "-m" : "");
+        v.muted = true; v.poster = f + ".webp";
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) { v.autoplay = false; v.preload = "none"; }
+        v.src = f + ".mp4";
+      })();
+    </script>
+
+    <section class="stage" id="work" aria-labelledby="sw" tabindex="-1">
+      <div class="pin">
+        <div class="side"><div class="clear"><h2 class="sub" id="sw">Selected work</h2><ol class="list"></ol></div></div>
+        <div class="reel" id="reel"></div>
+      </div>
+    </section>
+
+    <section class="stills" aria-labelledby="st"><h2 class="sub clear" id="st">Renders</h2><div class="wall"></div></section>
+  </div>
+  <div id="view" hidden></div>
+</main>
+
+<footer class="foot">
+  <a class="foot-mail clear" href="#info">Get in touch</a>
+  <div class="foot-row"><span class="clear">&copy; 2026 Jonatan A Designs</span><a class="clear" href="#top">Back to top</a></div>
+</footer>
+<div class="ring" aria-hidden="true"><span></span></div>
+<noscript><p style="padding:20px">This portfolio needs JavaScript to show the projects.</p></noscript>
+<script src="data.js"></script>
+<script src="main.js"></script>
+<script src="bg.js"></script>
+<script src="premium.js"></script>
+</body>
+</html>

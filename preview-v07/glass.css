@@ -1,0 +1,42 @@
+/* V07 Liquid Glass. Everything that floats is glass, everything that lies still is under water. */
+.glass { background: rgba(255,255,255,.16); -webkit-backdrop-filter: blur(9px) saturate(1.5); backdrop-filter: blur(9px) saturate(1.5); box-shadow: inset 0 0 0 1px rgba(255,255,255,.42), inset 1.5px 1.5px 2px -.5px #fff, inset -1.5px -1.5px 2px -.5px rgba(255,255,255,.85), inset 0 -8px 16px -10px rgba(157,205,219,.9), 0 10px 30px -14px rgba(20,70,92,.45); }
+.clear::before { opacity: .78; }
+.bar { padding-top: 12px; height: calc(var(--bar) + 12px); } .bar::before { display: none; }
+.bar nav, .brand { border-radius: 26px; padding: 0 22px; min-height: 52px; } .bar nav { align-items: center; gap: clamp(14px, 2vw, 30px); } .bar nav a { padding: 13px 0; } .bar nav a::after { background: var(--sea); bottom: 11px; } .onfilm .bar nav a::after { background: #fff; }
+.onfilm .glass { background: rgba(255,255,255,.07); } .glass { transition: background .4s; }
+
+/* Work */
+.list { position: relative; } .list button { border: 0 !important; padding: 13px 16px; margin: 0; } .list button::before { display: none; } .desk .side { margin-left: -16px; } .desk .side h2 { margin-left: 16px; }
+.blob { position: absolute; left: 0; right: 0; top: 0; border-radius: 26px; background: rgba(213,237,248,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7), inset 2px 2px 3px -1px #fff, inset -1px -2px 6px -1px rgba(36,122,155,.32), 0 8px 20px -12px rgba(20,70,92,.5); } .list li { position: relative; }
+.frame { box-shadow: none; } .tab { display: none; }
+.desk .under { display: contents; } .desk .line { grid-column: 2; grid-row: 2; height: 4px; border: 0; margin-top: 8px; border-radius: 4px; background: rgba(157,205,219,.35); overflow: hidden; } .line i { border: 0; } .line::before { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--frost), var(--sea)); } .touch .line { height: 4px; border: 0; border-radius: 4px; background: rgba(157,205,219,.35); overflow: hidden; margin-bottom: 12px; }
+.desk .pin { --h: calc(100vh - var(--bar) - 66px); padding-top: calc(var(--bar) + 14px); }
+.cap-row { border-radius: 30px; padding: 10px 12px 10px 24px; color: #fff; text-shadow: 0 1px 10px rgba(4,20,28,.5); background: rgba(8,24,32,.2); } .cap-row span { color: rgba(255,255,255,.88); }
+.desk .cap-row { z-index: 3; grid-column: 2; grid-row: 1; align-self: end; margin: 0 0 16px 16px; width: calc(min(100%, var(--h) * 2) * .68 - 32px); flex-wrap: nowrap; pointer-events: none; } .desk .cap-row a { pointer-events: auto; }
+.cap-row a { color: #fff; padding: 0 18px; border-radius: 22px; background: rgba(255,255,255,.2); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); transition: background .3s, color .3s; } .cap-row a:hover { background: var(--ice); color: #0e3c4f; text-shadow: none; }
+.touch .frame { border-radius: 34px; } .touch .under { position: relative; margin-top: -106px; z-index: 3; padding: 0 calc(var(--pad) + 17px); } .touch .cap-row { align-items: center; min-height: 84px; } .touch .cap-row p { gap: 2px; } .touch .cap-row b { font-size: 19px; } .touch .cap-row p + p > span { display: none; } .touch .line { position: absolute; left: var(--pad); right: var(--pad); top: 118px; margin: 0; } .touch .side { padding-top: 12px; }
+.film-water { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .35s; pointer-events: none; }
+.full.hero { position: relative; } .hero video, .player, .shots figure, .pic, .full video { border-radius: clamp(20px, 2.6vw, 38px); } .player, .shots figure { overflow: hidden; } .full { margin: 0; } .hero .film-water { left: 50%; right: auto; transform: translateX(-50%); border-radius: clamp(20px, 2.6vw, 38px); }
+.wall a, .films figcaption { background: none; }
+
+/* Lists and labels */
+.tags li { border-radius: 20px; background: rgba(213,237,248,.5); border-color: rgba(157,205,219,.7); box-shadow: inset 1px 1px 2px #fff; } .soft i { border-radius: 14px; box-shadow: inset 1px 1px 2px #fff, inset -1px -2px 5px rgba(36,122,155,.2); } .row::before { background: linear-gradient(90deg, var(--frost), transparent); }
+.player button span { background: rgba(255,255,255,.3); backdrop-filter: blur(8px) saturate(1.5); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), inset 2px 2px 3px -1px #fff; }
+
+/* Pointer: a drop of glass that grows into a lens */
+.ring::before { display: none; } .lens { position: absolute; left: -38px; top: -38px; width: 108px; height: 108px; border-radius: 50%; transform: scale(.3); transition: transform .55s cubic-bezier(.3,1.5,.5,1), background .3s; background: rgba(213,237,248,.12); box-shadow: inset 0 0 0 1.5px rgba(157,205,219,.95), inset 5px 5px 9px -4px #fff, inset -6px -8px 14px -7px rgba(36,122,155,.6), 0 12px 26px -12px rgba(10,50,68,.5); }
+.ring.hot .lens { transform: scale(.55); } .ring.label .lens { transform: none; background: rgba(10,40,54,.3); } .ring.press .lens { transform: scale(.86); transition-duration: .2s; } .ring.label span { color: #fff; text-shadow: 0 1px 8px rgba(0,20,30,.6); }
+
+/* Pages open like a drop that spreads from where you pressed */
+::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; animation-duration: .9s; animation-timing-function: cubic-bezier(.45,0,.15,1); animation-fill-mode: both; }
+::view-transition-old(root) { animation-name: sink; } ::view-transition-new(root) { animation-name: spread; }
+@keyframes sink { to { transform: scale(1.04); } } @keyframes spread { from { clip-path: circle(0 at var(--cx, 50%) var(--cy, 50%)); } to { clip-path: circle(150vmax at var(--cx, 50%) var(--cy, 50%)); } }
+.moving .glass { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(255,255,255,.6); } .moving .cap-row, .moving .lens { background: rgba(8,24,32,.45); }
+::view-transition-old(shot), ::view-transition-new(shot) { border-radius: 38px; }
+@media (max-width: 760px) { .bar nav { gap: 15px; padding: 0 16px; min-height: 48px; } .bar nav a { font-size: 15px; } .brand { padding: 0 14px; min-height: 48px; } .brand img { width: 58px; } .lead { padding-top: calc(var(--bar) + 9vh); } }
+@media (max-width: 400px) { .bar:has([href="#games"]) nav { gap: 10px; font-size: 13px; } }
+@media (prefers-reduced-transparency: reduce) { .glass { background: rgba(255,255,255,.94); } .cap-row { background: rgba(8,24,32,.9); } }
+.desk .reel { grid-row: 1; } .clear::before { opacity: .62; }
+.touch .under { padding-right: calc(var(--pad) + 31px); } .touch .cap-row { padding-left: 20px; gap: 10px; } .touch .cap-row p:first-child { flex-wrap: nowrap; } .touch .cap-row span { font-size: 14px; white-space: nowrap; } .touch .cap-row a { padding: 0 14px; font-size: 15px; } .touch .line { right: var(--pad); }
+.method.clear::before, .info.clear::before { opacity: .86; }
+.lens { z-index: -1; } .touch .cap-row a { width: 50px; height: 50px; min-height: 0; padding: 0; justify-content: center; border-radius: 50%; font-size: 0; } .touch .cap-row a i { margin: 0; font-size: 21px; } .touch .cap-row { padding-right: 17px; }
