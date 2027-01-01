@@ -18,7 +18,8 @@ const home = $("#home"), view = $("#view"), film = $("#film"), stage = $(".stage
 let desk, cur = -1, pos = 0, onHome = true, homeY = 0;
 
 /* ---------- Build ---------- */
-reel.innerHTML = P.map((p, i) => `<a class="frame" href="#${p.id}" data-i="${i}" data-ring="View&#10;project" draggable="false" aria-label="${p.name}, view project"><div class="lift"><picture><source media="(max-width: 759px)" srcset="${still(p.id, true)}"><img src="${still(p.id, false)}" alt="" decoding="async" draggable="false"></picture></div></a>`).join("");
+reel.innerHTML = P.map((p, i) => `<a class="frame" href="#${p.id}" data-i="${i}" data-ring="View&#10;project" draggable="false" aria-label="${p.name}, view project"><div class="lift"><picture><source media="(max-width: 759px)" srcset="${still(p.id, true)}"><img src="${still(p.id, false)}" alt="" decoding="async" draggable="false"></picture></div><span class="tab"><i>${pad(i + 1)}</i>${p.name}</span></a>`).join("");
+reel.insertAdjacentHTML("afterend", `<div class="under"><div class="line" aria-hidden="true">${P.map(() => "<i></i>").join("")}</div><div class="cap-row" aria-live="polite"></div></div>`);
 $(".list").innerHTML = P.map((p, i) => `<li><button type="button" data-go="${i}"><span>${pad(i + 1)}</span><b>${p.name}</b><span>${p.year}</span></button></li>`).join("");
 $(".wall").innerHTML = D.stills.map(([id, f, s]) => `<a class="${s} rise" href="#${id}" data-ring="View&#10;project"><div class="pic">${img(f, "", "(max-width: 760px) 100vw, 50vw")}</div><div class="cap"><b>${byId(id).name}</b><span class="dim">${byId(id).category}</span></div></a>`).join("");
 stage.style.setProperty("--n", P.length);
@@ -47,8 +48,8 @@ function show(i) {
   const p = P[i];
   if (cur >= 0) stop(frames[cur]);
   cur = i;
-  $(".side-meta").innerHTML = `<span>${p.category}</span><br><a href="#${p.id}">View project<i aria-hidden="true">→</i></a>`;
-  frames.forEach((f, k) => { f.classList.toggle("cur", k === i); f.tabIndex = k === i ? 0 : -1; });
+  $(".cap-row").innerHTML = `<p><b>${p.name}</b><span>${p.category}, ${p.year}</span></p><p><span>${pad(i + 1)} / ${pad(P.length)}</span><a href="#${p.id}">View project<i aria-hidden="true">→</i></a></p>`;
+  frames.forEach((f, k) => { f.classList.toggle("cur", k === i); f.tabIndex = k === i ? 0 : -1; f.dataset.ring = k === i ? "View\nproject" : k > i ? "Next" : "Back"; });
   ticks.forEach((t, k) => k === i ? t.setAttribute("aria-current", "true") : t.removeAttribute("aria-current"));
   if (inStage && (!desk || frames[i].matches(":hover"))) start(frames[i], p.loop);
 }
@@ -61,20 +62,52 @@ function go(i) {
 let inStage = false;
 new IntersectionObserver(([e]) => { inStage = e.isIntersecting; if (cur < 0) return; if (!inStage) stop(frames[cur]); else if (!desk) start(frames[cur], P[cur].loop); }, { threshold: .35 }).observe(reel);
 frames.forEach((f, i) => {
-  f.addEventListener("pointerenter", e => { if (e.pointerType === "mouse" && desk && i === cur) start(f, P[i].loop); });
+  f.addEventListener("pointerenter", e => { if (e.pointerType === "mouse" && desk) start(f, P[i].loop); });
   f.addEventListener("pointerleave", () => { if (desk) stop(f); });
   f.addEventListener("focus", () => { if (desk && i === cur) start(f, P[i].loop); });
   f.addEventListener("click", e => { if (dragged || i !== cur) { e.preventDefault(); e.stopPropagation(); if (!dragged) go(i); } });
 });
 $(".list").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(+b.dataset.go); });
-reel.addEventListener("scroll", () => { if (!desk) { const c = reel.scrollLeft + reel.clientWidth / 2; let b = 0, d = 1e9; frames.forEach((f, i) => { const x = Math.abs(f.offsetLeft + f.offsetWidth / 2 - c); if (x < d) { d = x; b = i; } }); show(b); fillTicks(b); } }, { passive: true });
-const fillTicks = p => ticks.forEach((t, k) => t.style.setProperty("--f", clamp(p - k + 1)));
+reel.addEventListener("scroll", () => { if (!desk) { const c = reel.scrollLeft + reel.clientWidth / 2; let b = 0, d = 1e9; frames.forEach((f, i) => { const x = Math.abs(f.offsetLeft + f.offsetWidth / 2 - c); if (x < d) { d = x; b = i; } }); show(b); fillTicks(reel.scrollLeft / Math.max(1, reel.scrollWidth - reel.clientWidth) * (P.length - 1)); } }, { passive: true });
+const fillTicks = p => { ticks.forEach((t, k) => t.style.setProperty("--f", clamp(p - k + 1))); $(".line").style.setProperty("--f", (p + 1) / P.length); };
 
-// Drag with the mouse: moves one project per drag
-let down = null, dragged = false;
-reel.addEventListener("pointerdown", e => { dragged = false; if (desk && e.button === 0) down = e.clientX; });
-addEventListener("pointermove", e => { if (down !== null && Math.abs(e.clientX - down) > 60) { go(cur + (e.clientX < down ? 1 : -1)); down = null; dragged = true; } });
-addEventListener("pointerup", () => { down = null; });
+// Sideways layout on a computer: the current picture stays at the left, the next one waits at the
+// right and slides in over it. Each product stays centred in the part of its picture that shows.
+const SHARE = .68, GAP = 10;
+let W = 1, H = 1;
+new ResizeObserver(() => { W = reel.clientWidth; H = reel.clientHeight; laid = ""; }).observe(reel);
+let laid = "";
+const sharp = v => Math.round(v * devicePixelRatio) / devicePixelRatio; // whole pixels keep the edges crisp
+const edge = d => sharp(d <= 0 ? 0 : d <= 1 ? d * (W * SHARE + GAP) : W * SHARE + GAP + Math.min(d - 1, 1) * W * (1 - SHARE));
+function layout() {
+  const key = pos + "/" + W + "/" + H; if (key === laid) return; laid = key;
+  frames.forEach((el, k) => {
+    const x = edge(k - pos), vis = (k === P.length - 1 ? W : Math.min(W, edge(k + 1 - pos) - GAP)) - x, off = vis < 1 || x >= W, lw = Math.max(H * 16 / 9, vis);
+    el.style.visibility = off ? "hidden" : ""; if (off) return;
+    el.style.transform = `translate3d(${x}px,0,0)`; el.style.clipPath = `inset(0 ${W - vis}px 0 0 round ${Math.min(20, vis / 2)}px)`;
+    const l = el.firstElementChild; l.style.width = lw + "px"; l.style.transform = `translate3d(${(vis - lw) / 2}px,0,0)`;
+  });
+}
+
+// Drag with the mouse: the pictures follow the hand and settle on a project
+let down = null, dragged = false, dragPos = null;
+reel.addEventListener("pointerdown", e => { dragged = false; if (desk && e.button === 0) down = { x: e.clientX, from: cur }; });
+addEventListener("pointermove", e => {
+  if (!down) return; if (!e.buttons) return drop(e); // released outside the window
+  const dx = e.clientX - down.x; if (!dragged && Math.abs(dx) < 8) return;
+  dragged = true; dragPos = clamp(down.from - dx / (W * SHARE), 0, P.length - 1);
+});
+const drop = e => {
+  if (down && dragged) { const dx = e.clientX - down.x, n = Math.max(1, Math.round(Math.abs(dx) / (W * SHARE))), to = clamp(down.from + (Math.abs(dx) < 50 ? 0 : dx < 0 ? n : -n), 0, P.length - 1); scrollTo({ top: stage.offsetTop + span() * (to + .5), behavior: "instant" }); }
+  down = dragPos = null;
+};
+addEventListener("pointerup", drop); addEventListener("pointercancel", drop);
+// Sideways scrolling on a trackpad or a tilting wheel
+stage.addEventListener("wheel", e => {
+  if (!desk || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault();
+  const a = stage.offsetTop, b = a + stage.offsetHeight - innerHeight; if (scrollY < a - 2 || scrollY > b + 2) return;
+  scrollTo({ top: clamp(scrollY + e.deltaX, a, b), behavior: "instant" });
+}, { passive: false });
 reel.addEventListener("dragstart", e => e.preventDefault());
 addEventListener("keydown", e => {
   if (!onHome || e.altKey || e.ctrlKey || e.metaKey || !/^Arrow(Left|Right)$/.test(e.key)) return;
@@ -85,7 +118,9 @@ addEventListener("keydown", e => {
 /* ---------- Frame loop: only runs work that changed ---------- */
 let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my, lastY = 0, clipName = "";
 const ring = $(".ring"), pinned = $(".intro-pin"), intro = $(".intro"), now = $(".now");
-function tick() {
+let last = 0;
+function tick(t = 0) {
+  const dt = Math.min(.1, (t - last) / 1000); last = t;
   const y = scrollY;
   if (onHome) {
     // Film lifts during the first screen of scrolling, then the landscape is held for a moment
@@ -98,10 +133,9 @@ function tick() {
     window.ICE?.cover(q <= .001);
     filmState(q);
     if (desk) {
-      const raw = clamp((y - stage.offsetTop) / span() - .5, 0, P.length - 1), i = Math.floor(raw), f = clamp((raw - i - .2) / .6), want = i + f * f * (3 - 2 * f);
-      pos = calm ? Math.round(raw) : Math.abs(want - pos) < .0005 ? want : pos + (want - pos) * .16;
-      // Each picture is uncovered from below over the one before it, which drifts up at a slower pace
-      frames.forEach((el, k) => { const a = clamp(k - pos), b = clamp(pos - k); el.style.setProperty("--c", a * 100 + "%"); el.style.setProperty("--y", a * 22 - b * 14 + "%"); el.style.visibility = a >= 1 || b >= 1 ? "hidden" : ""; });
+      const raw = clamp((y - stage.offsetTop) / span() - .5, 0, P.length - 1), i = Math.floor(raw), f = clamp((raw - i - .2) / .6), want = dragPos ?? i + f * f * (3 - 2 * f);
+      pos = calm ? Math.round(raw) : Math.abs(want - pos) < .0005 ? want : pos + (want - pos) * (1 - Math.exp(-dt * (dragPos === null ? 11 : 30)));
+      layout();
       show(Math.round(pos)); fillTicks(pos);
     }
   }
@@ -167,7 +201,7 @@ function reelView() {
 function infoView() {
   const c = D.contact, row = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`, ext = (u, t) => u ? row(t, `<a href="${u}" target="_blank" rel="noopener">${t}</a>`) : "";
   return `<article class="page"><h1 class="clear" tabindex="-1">Info &amp; Contact</h1><div class="info clear"><div class="about">${D.portrait ? `<img src="${D.portrait}" alt="${c.name}" style="margin-bottom:40px">` : ""}${D.about.map(t => `<p>${t}</p>`).join("")}</div>
-  <div><h2 class="sub">Contact</h2><dl class="contact">${row("Name", c.name)}${row("Email", `<a href="mailto:${c.email}">${c.email}</a><br><button type="button" data-copy="${c.email}">Copy address</button>`)}${ext(c.instagram, "Instagram")}${ext(c.linkedin, "LinkedIn")}</dl>
+  <div><h2 class="sub">Contact</h2><dl class="contact">${row("Name", c.name)}${row("Email", `<a href="mailto:${c.email}">${c.email}</a><br><button type="button" data-copy="${c.email}">Copy address</button>`)}${ext(c.instagram, "Instagram")}${c.linkedin ? row("LinkedIn", linkedIn(true)) : ""}</dl>
   ${D.cv ? `<a class="btn" href="${D.cv}" download>Download CV</a>` : ""}<div class="kit"><h2 class="sub">Software</h2><p>${D.tools.join(", ")}</p></div></div></div></article>`;
 }
 
@@ -180,6 +214,12 @@ view.addEventListener("click", e => {
 });
 
 let first = true;
+// LinkedIn icon, shown only when data.js has the profile address
+function linkedIn(label) {
+  return `<a class="li" href="${D.contact.linkedin}" target="_blank" rel="noopener" aria-label="Jonatan Alexandersson on LinkedIn (opens in a new tab)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452z"/></svg>${label ? "<span>View profile</span>" : ""}</a>`;
+}
+if (D.contact.linkedin) $(".foot-row a").insertAdjacentHTML("beforebegin", linkedIn(false));
+
 function route() {
   const h = location.hash.slice(1), p = byId(h), html = p ? projectView(p) : h === "showreel" ? reelView() : h === "info" ? infoView() : "";
   const wasHome = onHome, from = wasHome && p && p === P[cur] ? frames[cur] : null;
@@ -215,7 +255,7 @@ document.addEventListener("click", e => { const a = e.target.closest('a[href^="#
 
 function mode() {
   desk = deskQ.matches; root.classList.toggle("desk", desk); root.classList.toggle("touch", !desk); root.classList.toggle("fine", fineQ.matches);
-  if (!desk) { frames.forEach(f => { f.style.removeProperty("--c"); f.style.removeProperty("--y"); f.style.visibility = ""; }); fillTicks(Math.max(cur, 0)); }
+  if (!desk) { frames.forEach(f => { f.style.cssText = ""; f.firstElementChild.style.cssText = ""; laid = ""; }); fillTicks(Math.max(cur, 0)); }
 }
 deskQ.addEventListener("change", mode); fineQ.addEventListener("change", mode);
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
